@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AquaPulse v2 – Campus Water Aid (Group G14)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #eef2f6;
+      color: #0f172a;
+    }
+    /* Custom slim scrollbar for phone viewport */
+    .phone-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .phone-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .phone-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    @keyframes alert-pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+    }
+    .alert-ring {
+      animation: alert-pulse 2s infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-slate-100 text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP UPGRADE BANNER & 5-STEP PROTOTYPE NAVIGATION BAR                  -->
+  <!-- ===================================================================== -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-xs">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-3">
+      <!-- Top Title Row -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 mb-3">
+        <div class="flex items-start sm:items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-sky-600 text-white flex items-center justify-center font-black text-lg shadow-xs shrink-0">
+            💧
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <h1 class="font-extrabold text-slate-900 text-sm sm:text-base leading-tight">
+                AquaPulse Prototype v2 (Upgraded from Round 1 User Testing)
+              </h1>
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">
+                INT335 • Group G14
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 mt-1">
+              <!-- Lite Mode Pill -->
+              <span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200">
+                ⚡ Lite Mode (&lt;42 KB) • Works on Weak Corridor Signal
+              </span>
+              <span class="text-[11px] text-slate-500 hidden sm:inline">
+                Interactive 5-Step MVP • Tap through naturally or jump tabs
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 self-start md:self-auto">
+          <button onclick="resetDemo()" class="text-xs font-semibold px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-700 transition">
+            ↺ Reset v2 Demo
+          </button>
+        </div>
+      </div>
+
+      <!-- 5 Interactive Step Tabs -->
+      <nav class="flex overflow-x-auto gap-1.5 pb-1 no-scrollbar" aria-label="Prototype v2 Screens">
+        <button id="tab-1" onclick="goToStep(1)" class="step-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition border">
+          1. Locked Collar &amp; QR
+        </button>
+        <button id="tab-2" onclick="goToStep(2)" class="step-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition border">
+          2. QR Status &amp; Report
+        </button>
+        <button id="tab-3" onclick="goToStep(3)" class="step-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition border">
+          3. Crowd-Aware Redirect
+        </button>
+        <button id="tab-4" onclick="goToStep(4)" class="step-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition border flex items-center gap-1.5">
+          <span>4. Caretaker (EN/हि/ਪੰ)</span>
+          <span id="nav-alert-badge" class="hidden px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[10px] font-black">1</span>
+        </button>
+        <button id="tab-5" onclick="goToStep(5)" class="step-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition border">
+          5. Campus Overview
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN MOBILE-FIRST VIEWPORT                                            -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 flex flex-col items-center justify-center px-3 py-4 sm:py-6">
+
+    <!-- Inline Feedback / Toast Banner (Never uses alert()) -->
+    <div id="inline-banner" class="hidden max-w-[430px] w-full mb-3 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-medium shadow-lg flex items-center justify-between gap-3">
+      <span id="inline-banner-text">Updated!</span>
+      <button onclick="hideBanner()" class="text-slate-400 hover:text-white font-bold px-1.5 py-0.5 rounded">✕</button>
+    </div>
+
+    <!-- Smartphone Mockup Frame -->
+    <div class="w-full max-w-[430px] bg-white rounded-[34px] shadow-2xl border-[6px] border-slate-800 overflow-hidden flex flex-col min-h-[700px] max-h-[820px]">
+
+      <!-- Phone Top Status Bar -->
+      <div class="bg-slate-800 text-white px-5 py-2 flex items-center justify-between text-[11px] font-semibold shrink-0">
+        <span>11:50 AM • LPU Corridor</span>
+        <div class="w-16 h-3.5 bg-slate-950 rounded-full"></div>
+        <span>Lite Web • 41 KB</span>
+      </div>
+
+      <!-- Active Screen Content Area -->
+      <div class="flex-1 overflow-y-auto phone-scroll bg-slate-50 flex flex-col">
+
+        <!-- =============================================================== -->
+        <!-- STEP 1: ON-MACHINE STICKER & TECHNICIAN-LOCKED MAINTENANCE TAG  -->
+        <!-- =============================================================== -->
+        <section id="screen-1" class="screen-panel p-4 flex-1 flex flex-col justify-between gap-3.5">
+          <div class="space-y-3">
+            <!-- Context Header -->
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-sky-800 bg-sky-100 px-2.5 py-1 rounded-full">
+                Step 1 • Waterproof Machine Sticker
+              </span>
+              <span class="text-xs font-mono font-bold text-slate-600">BLK34-GF-01</span>
+            </div>
+
+            <!-- Realistic Cooler Sticker Card -->
+            <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-sm overflow-hidden">
+              <!-- Sticker Header -->
+              <div class="bg-gradient-to-r from-sky-800 to-sky-700 text-white px-4 py-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold uppercase tracking-wider text-sky-200">AquaPulse Water Point</span>
+                  <span class="text-[11px] font-bold bg-white/15 px-2 py-0.5 rounded-full">RO Drinking Station</span>
+                </div>
+                <h2 class="text-base font-extrabold mt-0.5">Block 34 — Ground Floor</h2>
+                <p class="text-xs text-sky-100">Near Parking-Side Washroom Signboard</p>
+              </div>
+
+              <!-- Water Temperature Availability Badges (v2 Upgrade for Winter) -->
+              <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 mb-1.5">
+                  Available Water Temperatures
+                </div>
+                <div class="flex flex-wrap gap-1.5">
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 text-[11px] font-bold">
+                    ❄️ Cold Water
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-100 text-teal-900 text-[11px] font-bold">
+                    💧 Ambient
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-orange-100 text-orange-900 text-[11px] font-bold border border-orange-200">
+                    ♨️ Warm Water (Winter Ready)
+                  </span>
+                </div>
+              </div>
+
+              <!-- Technician-Locked Maintenance Collar (Anti-Prank v2 Upgrade) -->
+              <div class="p-4 border-b border-slate-200">
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <div>
+                    <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">
+                      Technician-Locked Maintenance Collar
+                    </h3>
+                    <p class="text-[11px] text-slate-500">Key-locked slider prevents student prank flips</p>
+                  </div>
+                  <!-- Role Simulation Toggle: Student View (Locked) vs Technician Key -->
+                  <button onclick="toggleTechKey()" id="tech-key-btn" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition shrink-0">
+                    🔒 Student View (Locked)
+                  </button>
+                </div>
+
+                <!-- Two-State Locked Maintenance Selector -->
+                <div class="grid grid-cols-1 gap-2 mt-2">
+                  <button onclick="setMaintenanceState('OPERATIONAL')" id="collar-OPERATIONAL" class="p-3 rounded-xl border-2 text-left transition flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-4 h-4 rounded-full bg-emerald-500 shrink-0"></span>
+                      <div>
+                        <div class="text-xs font-extrabold">OPERATIONAL (Live Status via QR)</div>
+                        <div class="text-[11px] opacity-80">Normal service • Scan QR for real-time queue/empty status</div>
+                      </div>
+                    </div>
+                    <span id="lock-icon-op" class="text-xs font-bold">🔒</span>
+                  </button>
+
+                  <button onclick="setMaintenanceState('MAINTENANCE')" id="collar-MAINTENANCE" class="p-3 rounded-xl border-2 text-left transition flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                      <span class="w-4 h-4 rounded-full bg-rose-600 shrink-0"></span>
+                      <div>
+                        <div class="text-xs font-extrabold">UNDER MAINTENANCE (1–2 Days)</div>
+                        <div class="text-[11px] opacity-85">Est. Fix: Tomorrow 2:00 PM • Technician Key Locked</div>
+                      </div>
+                    </div>
+                    <span id="lock-icon-maint" class="text-xs font-bold">🔒</span>
+                  </button>
+                </div>
+
+                <p id="collar-helper-note" class="mt-2 text-[11px] text-slate-500 italic">
+                  Tip: Tap "Student View (Locked)" above to unlock Technician Key mode and test switching states.
+                </p>
+              </div>
+
+              <!-- Scannable QR Section -->
+              <div class="p-3.5 bg-white flex items-center gap-3.5 border-b border-slate-200">
+                <div class="w-20 h-20 shrink-0 bg-white p-1.5 rounded-xl border-2 border-slate-900 flex items-center justify-center">
+                  <svg viewBox="0 0 100 100" class="w-full h-full fill-slate-900" aria-label="Unit BLK34-GF-01 QR Code">
+                    <rect x="8" y="8" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
+                    <rect x="16" y="16" width="12" height="12"/>
+                    <rect x="64" y="8" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
+                    <rect x="72" y="16" width="12" height="12"/>
+                    <rect x="8" y="64" width="28" height="28" fill="none" stroke="#0f172a" stroke-width="6"/>
+                    <rect x="16" y="72" width="12" height="12"/>
+                    <rect x="44" y="10" width="8" height="8"/>
+                    <rect x="44" y="26" width="8" height="14"/>
+                    <rect x="10" y="44" width="14" height="8"/>
+                    <rect x="32" y="44" width="20" height="8"/>
+                    <rect x="60" y="44" width="12" height="8"/>
+                    <rect x="80" y="44" width="12" height="16"/>
+                    <rect x="44" y="60" width="8" height="14"/>
+                    <rect x="60" y="64" width="14" height="8"/>
+                    <rect x="80" y="68" width="12" height="24"/>
+                    <rect x="44" y="82" width="26" height="10"/>
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded mb-1">
+                    No App • Instant Lite Page
+                  </span>
+                  <h4 class="text-xs font-extrabold text-slate-900">Check Live Status or Report Fault</h4>
+                  <p class="text-[11px] text-slate-600 leading-snug mt-0.5">
+                    Scan with phone camera to report empty/dirty/rush in 1 tap or find nearest working cooler.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Offline Backup Directions -->
+              <div class="p-3 bg-amber-50 text-amber-950 text-[11px] leading-snug">
+                <span class="font-extrabold">Offline Backup (No Phone Needed):</span><br />
+                Next Closest Cooler: <strong>Block 34, 1st Floor (Near Washroom • 1 min walk)</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary CTA -->
+          <button onclick="goToStep(2)" class="w-full py-3.5 px-4 rounded-2xl bg-sky-600 hover:bg-sky-700 active:scale-[0.99] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>📷 Simulate QR Scan → Open Lite Web Aid</span>
+          </button>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- STEP 2: INSTANT NO-APP QR STATUS & 1-TAP ISSUE REPORTER         -->
+        <!-- =============================================================== -->
+        <section id="screen-2" class="screen-panel hidden p-4 flex-1 flex flex-col justify-between gap-3.5">
+          <div class="space-y-3">
+            <!-- Lite Browser URL Bar -->
+            <div class="bg-slate-200/80 rounded-xl px-3 py-1.5 flex items-center justify-between text-[11px] text-slate-700">
+              <span class="font-semibold truncate">🔒 aquapulse.lpu.in/u/BLK34-GF-01</span>
+              <span class="text-[10px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded">⚡ 41 KB</span>
+            </div>
+
+            <!-- Live Unit Status Card -->
+            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-[11px] font-mono font-bold text-slate-500">UNIT BLK34-GF-01</span>
+                  <h2 class="text-base font-extrabold text-slate-900">Block 34 — Ground Floor</h2>
+                  <p class="text-xs text-slate-500">Near Parking-Side Washroom</p>
+                </div>
+                <span id="s2-live-badge" class="px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0">
+                  <!-- Populated by JS -->
+                </span>
+              </div>
+
+              <!-- Verified Caretaker QR Check-In Timestamp (v2 Trust Upgrade) -->
+              <div class="mt-3 p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-200 flex items-center justify-between gap-2 text-[11px]">
+                <span class="text-emerald-950 font-semibold">
+                  ✅ Verified Clean via Caretaker Scan: <strong id="s2-verified-time">Today, 10:15 AM</strong>
+                </span>
+                <span class="text-emerald-800 font-bold shrink-0">Staff: Ramesh</span>
+              </div>
+
+              <!-- Temperature Pills -->
+              <div class="mt-2.5 flex flex-wrap gap-1.5 text-[11px] font-bold">
+                <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200">❄️ Cold</span>
+                <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800 border border-teal-200">💧 Ambient</span>
+                <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-800 border border-orange-200">♨️ Warm</span>
+              </div>
+            </div>
+
+            <!-- Duplicate-Report Spam Protection Confirmation Banner (Appears after reporting) -->
+            <div id="s2-spam-banner" class="hidden p-3.5 rounded-2xl bg-sky-900 text-white shadow-md space-y-2.5">
+              <div class="flex items-start gap-2">
+                <span class="text-base">🛡️</span>
+                <div class="text-xs leading-relaxed">
+                  <strong class="text-sky-200 block">Alert sent! Duplicate reports grouped for 10 mins to prevent caretaker spam.</strong>
+                  <span id="s2-report-detail" class="text-sky-100"></span>
+                </div>
+              </div>
+              <button onclick="goToStep(3)" class="w-full py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-extrabold text-xs transition shadow-xs">
+                🧭 View Nearest Working Coolers (Step 3) →
+              </button>
+            </div>
+
+            <!-- 4 Large 1-Tap Issue Buttons -->
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">
+                1-Tap Issue Reporter (No Login Needed)
+              </h3>
+              <p class="text-xs text-slate-500 mb-2.5">
+                Tap an issue below to alert Caretaker Ramesh immediately:
+              </p>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <button onclick="submitReport('Water Empty', '💧', 'RED')" class="p-3.5 rounded-2xl bg-white hover:bg-rose-50 active:scale-[0.98] border-2 border-slate-200 hover:border-rose-400 text-left transition shadow-xs">
+                  <div class="text-2xl mb-1">💧</div>
+                  <div class="font-extrabold text-xs text-slate-900">Water Empty</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">Tank dry / no water flow</div>
+                </button>
+
+                <button onclick="submitReport('Basin Dirty / Wet Floor', '🧹', 'YELLOW')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50 active:scale-[0.98] border-2 border-slate-200 hover:border-amber-400 text-left transition shadow-xs">
+                  <div class="text-2xl mb-1">🧹</div>
+                  <div class="font-extrabold text-xs text-slate-900">Basin Dirty / Wet Floor</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">Needs mopping or basin clean</div>
+                </button>
+
+                <button onclick="submitReport('Tap / Cooling Broken', '🔧', 'RED')" class="p-3.5 rounded-2xl bg-white hover:bg-rose-50 active:scale-[0.98] border-2 border-slate-200 hover:border-rose-400 text-left transition shadow-xs">
+                  <div class="text-2xl mb-1">🔧</div>
+                  <div class="font-extrabold text-xs text-slate-900">Tap / Cooling Broken</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">Leaking tap or cooling fault</div>
+                </button>
+
+                <button onclick="submitReport('Heavy Queue', '👥', 'YELLOW')" class="p-3.5 rounded-2xl bg-white hover:bg-amber-50 active:scale-[0.98] border-2 border-slate-200 hover:border-amber-400 text-left transition shadow-xs">
+                  <div class="text-2xl mb-1">👥</div>
+                  <div class="font-extrabold text-xs text-slate-900">Heavy Queue</div>
+                  <div class="text-[11px] text-slate-500 mt-0.5 leading-tight">Long post-lecture rush</div>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <button onclick="goToStep(3)" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+            Find Nearest Working Cooler (Step 3) →
+          </button>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- STEP 3: CROWD-AWARE NEAREST-COOLER REDIRECT                     -->
+        <!-- =============================================================== -->
+        <section id="screen-3" class="screen-panel hidden p-4 flex-1 flex flex-col justify-between gap-3.5">
+          <div class="space-y-3">
+            <!-- Header Banner -->
+            <div class="p-3.5 rounded-2xl bg-sky-900 text-white shadow-xs">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-sky-300">
+                Step 3 • Crowd-Aware Refill Routing
+              </span>
+              <h2 class="text-sm font-extrabold mt-0.5">3 Closest Alternative Coolers</h2>
+              <p id="s3-subtitle" class="text-xs text-sky-100 mt-0.5 leading-snug">
+                Live queue &amp; temperature status near Block 34 Ground Floor so you don't walk into another rush:
+              </p>
+            </div>
+
+            <!-- Alternative Card 1: Low Rush -->
+            <div class="bg-white rounded-2xl p-3.5 border-2 border-emerald-400 shadow-xs space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-black px-2 py-0.5 rounded bg-emerald-600 text-white">#1 BEST CHOICE</span>
+                    <span class="text-xs font-extrabold text-emerald-700">1 min walk (45m)</span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-slate-900 mt-1">Block 34 — 1st Floor (East Wing)</h3>
+                  <p class="text-[11px] text-slate-500">Status: <strong class="text-emerald-700">Working &amp; Clean</strong> • Verified 10:20 AM</p>
+                </div>
+              </div>
+              <!-- Prominent Live Crowd Badge -->
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-900 border border-emerald-200">
+                  🟢 Low Rush – No Queue
+                </span>
+                <div class="flex gap-1 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800">❄️ Cold</span>
+                  <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-800">♨️ Warm</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alternative Card 2: Moderate Rush -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">#2 NEARBY</span>
+                    <span class="text-xs font-bold text-slate-700">2 min walk (110m)</span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-slate-900 mt-1">Block 28 — Ground Floor</h3>
+                  <p class="text-[11px] text-slate-500">Status: <strong class="text-emerald-700">Working &amp; Clean</strong> • Rubber Mat Equipped</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-900 border border-amber-200">
+                  🟡 Moderate Rush – 2 min wait
+                </span>
+                <div class="flex gap-1 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800">❄️ Cold</span>
+                  <span class="px-2 py-0.5 rounded bg-teal-50 text-teal-800">💧 Ambient</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Alternative Card 3: High Rush -->
+            <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-800">#3 ALTERNATIVE</span>
+                    <span class="text-xs font-bold text-slate-700">3 min walk (160m)</span>
+                  </div>
+                  <h3 class="text-sm font-extrabold text-slate-900 mt-1">Block 27 — Ground Floor (Main Wing)</h3>
+                  <p class="text-[11px] text-slate-500">Status: <strong class="text-emerald-700">Working &amp; Clean</strong> • Near Washroom</p>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t border-slate-100">
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-900 border border-rose-200">
+                  🔴 High Rush – 8 min wait
+                </span>
+                <div class="flex gap-1 text-[11px] font-bold">
+                  <span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800">❄️ Cold</span>
+                  <span class="px-2 py-0.5 rounded bg-orange-50 text-orange-800">♨️ Warm</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="goToStep(4)" class="py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition">
+              👷 Caretaker Portal →
+            </button>
+            <button onclick="goToStep(5)" class="py-3 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+              🗺️ All Blocks →
+            </button>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- STEP 4: CARETAKER ALERT & RESOLUTION VIEW (MULTILINGUAL)        -->
+        <!-- =============================================================== -->
+        <section id="screen-4" class="screen-panel hidden p-4 flex-1 flex flex-col justify-between gap-3.5">
+          <div class="space-y-3">
+            <!-- Prominent 1-Tap Multilingual Switcher -->
+            <div class="bg-white rounded-2xl p-2 border border-slate-200 shadow-xs">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-500 px-2 pb-1.5">
+                Select Staff Language / भाषा चुनें / ਭਾਸ਼ਾ ਚੁਣੋ
+              </div>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button onclick="setLanguage('en')" id="lang-en" class="py-2 px-2 rounded-xl text-xs font-extrabold transition">
+                  English
+                </button>
+                <button onclick="setLanguage('hi')" id="lang-hi" class="py-2 px-2 rounded-xl text-xs font-extrabold transition">
+                  हिंदी (Hindi)
+                </button>
+                <button onclick="setLanguage('pa')" id="lang-pa" class="py-2 px-2 rounded-xl text-xs font-extrabold transition">
+                  ਪੰਜਾਬੀ (Punjabi)
+                </button>
+              </div>
+            </div>
+
+            <!-- Simulated Loud Alert Chime + WhatsApp Toggle -->
+            <div class="bg-slate-900 text-white rounded-2xl p-3.5 flex items-center justify-between gap-2">
+              <div>
+                <div id="s4-portal-title" class="text-xs font-extrabold text-amber-400">
+                  Caretaker Alert Portal • Ramesh
+                </div>
+                <div id="s4-audio-status" class="text-xs font-bold text-white mt-0.5">
+                  🔊 Audio + WhatsApp Alert Active
+                </div>
+              </div>
+              <button onclick="toggleAudioAlert()" id="s4-audio-btn" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shrink-0 transition">
+                🔔 Test Chime
+              </button>
+            </div>
+
+            <!-- Oversized High-Contrast Block & Floor Badge -->
+            <div class="bg-amber-400 text-slate-950 rounded-2xl p-3.5 border-2 border-slate-900 text-center shadow-xs">
+              <div id="s4-location-kicker" class="text-[11px] font-black uppercase tracking-widest">
+                ASSIGNED STATION LOCATION
+              </div>
+              <div id="s4-big-location" class="text-xl font-black tracking-tight mt-0.5">
+                BLOCK 34 • GROUND FLOOR
+              </div>
+              <div id="s4-sub-location" class="text-xs font-bold mt-0.5">
+                Unit BLK34-GF-01 (Near Parking-Side Washroom)
+              </div>
+            </div>
+
+            <!-- Dynamic Active Issue / Clear State Card -->
+            <div id="s4-alert-container">
+              <!-- Populated dynamically in English, Hindi, or Punjabi -->
+            </div>
+          </div>
+
+          <button onclick="goToStep(5)" class="w-full py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+            <span id="s4-next-btn">View Campus Block Overview (Step 5) →</span>
+          </button>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- STEP 5: CAMPUS BLOCK OVERVIEW DASHBOARD                         -->
+        <!-- =============================================================== -->
+        <section id="screen-5" class="screen-panel hidden p-4 flex-1 flex flex-col justify-between gap-3.5">
+          <div class="space-y-3">
+            <div>
+              <div class="flex items-center justify-between">
+                <h2 class="text-base font-extrabold text-slate-900">Campus Block Overview</h2>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  Blocks 25–34
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Filter working coolers, low-rush stations, and winter warm water:
+              </p>
+            </div>
+
+            <!-- Filter Pills -->
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="setBlockFilter('ALL')" id="filter-ALL" class="filter-pill px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border transition">
+                All Blocks (4)
+              </button>
+              <button onclick="setBlockFilter('WORKING')" id="filter-WORKING" class="filter-pill px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+                ✅ All Working
+              </button>
+              <button onclick="setBlockFilter('WARM')" id="filter-WARM" class="filter-pill px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+                ♨️ Winter Warm
+              </button>
+              <button onclick="setBlockFilter('LOW_RUSH')" id="filter-LOW_RUSH" class="filter-pill px-2.5 py-1.5 rounded-lg text-[11px] font-bold border transition">
+                🟢 Low Rush
+              </button>
+            </div>
+
+            <!-- Filterable Block List Container -->
+            <div id="s5-block-list" class="space-y-2.5">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <button onclick="goToStep(1)" class="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs transition">
+            ↺ Back to Step 1 (Machine Sticker &amp; Locked Collar)
+          </button>
+        </section>
+
+      </div>
+
+      <!-- Phone Bottom Home Indicator -->
+      <div class="bg-white py-2 flex justify-center border-t border-slate-100 shrink-0">
+        <div class="w-28 h-1 bg-slate-300 rounded-full"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-3 px-4 text-center text-xs text-slate-500">
+    INT335 Design Thinking • <strong>Group G14</strong> (Priyanshu Raj Thakur, Gudisa Aditya, Akanksha Jaswal) • <strong>AquaPulse Prototype v2</strong>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE PROTOTYPE v2 APPLICATION LOGIC                            -->
+  <!-- ===================================================================== -->
+  <script>
+    // Central application state across all 5 steps
+    const appState = {
+      step: 1,
+      techUnlocked: false,
+      maintenanceState: 'OPERATIONAL', // 'OPERATIONAL' | 'MAINTENANCE'
+      liveIssue: null, // null | { key: string, label: string, icon: string, severity: 'YELLOW'|'RED', count: number }
+      verifiedTime: 'Today, 10:15 AM',
+      lang: 'en', // 'en' | 'hi' | 'pa'
+      audioEnabled: true,
+      blockFilter: 'ALL'
+    };
+
+    // Multilingual dictionary for Caretaker Portal (Step 4)
+    const i18n = {
+      en: {
+        portalTitle: 'Caretaker Alert Portal • Ramesh',
+        audioOn: '🔊 Audio + WhatsApp Alert Active',
+        audioOff: '🔇 Audio Muted (WhatsApp Active)',
+        testChime: '🔔 Test Chime',
+        locKicker: 'ASSIGNED STATION LOCATION',
+        bigLoc: 'BLOCK 34 • GROUND FLOOR',
+        subLoc: 'Unit BLK34-GF-01 (Near Parking-Side Washroom)',
+        clearTitle: 'All Assigned Coolers Working & Clean',
+        clearDesc: 'No pending student reports. Last verified scan: ',
+        clearHint: '(Report an issue in Step 2 to see a live multilingual alert here.)',
+        alertBadge: '🚨 URGENT STUDENT ALERT',
+        reportedLabel: 'Reported Issue:',
+        groupedNote: 'Duplicate reports grouped for 10 mins',
+        resolveBtn: '✓ Mark Resolved & Clean (Reset to Green)',
+        nextBtn: 'View Campus Block Overview (Step 5) →',
+        issues: {
+          'Water Empty': 'Water Empty (Tank Dry)',
+          'Basin Dirty / Wet Floor': 'Basin Dirty / Wet Floor',
+          'Tap / Cooling Broken': 'Tap / Cooling Broken',
+          'Heavy Queue': 'Heavy Post-Break Queue'
+        }
+      },
+      hi: {
+        portalTitle: 'केयरटेकर अलर्ट पोर्टल • रमेश',
+        audioOn: '🔊 तेज़ अलार्म + व्हाट्सएप अलर्ट चालू',
+        audioOff: '🔇 अलार्म बंद (व्हाट्सएप चालू)',
+        testChime: '🔔 घंटी बजाएं',
+        locKicker: 'नियुक्त वाटर कूलर स्थान',
+        bigLoc: 'ब्लॉक 34 • ग्राउंड फ्लोर',
+        subLoc: 'यूनिट BLK34-GF-01 (पार्किंग साइड वॉशरूम के पास)',
+        clearTitle: 'सभी वाटर कूलर साफ और चालू हैं',
+        clearDesc: 'कोई नई शिकायत नहीं है। अंतिम सफाई जांच: ',
+        clearHint: '(लाइव अलर्ट देखने के लिए स्टेप 2 में कोई समस्या रिपोर्ट करें।)',
+        alertBadge: '🚨 छात्र द्वारा तुरंत अलर्ट',
+        reportedLabel: 'रिपोर्ट की गई समस्या:',
+        groupedNote: '10 मिनट के लिए डुप्लिकेट अलर्ट रोके गए',
+        resolveBtn: '✓ ठीक और साफ हो गया (हरा निशान लगाएं)',
+        nextBtn: 'कैंपस ब्लॉक स्थिति देखें (स्टेप 5) →',
+        issues: {
+          'Water Empty': 'पानी खत्म (टंकी खाली है)',
+          'Basin Dirty / Wet Floor': 'बेसिन गंदा / फर्श गीला है',
+          'Tap / Cooling Broken': 'नल खराब / ठंडा पानी बंद',
+          'Heavy Queue': 'ब्रेक के बाद भारी भीड़'
+        }
+      },
+      pa: {
+        portalTitle: 'ਕੇਅਰਟੇਕਰ ਅਲਰਟ ਪੋਰਟਲ • ਰਮੇਸ਼',
+        audioOn: '🔊 ਉੱਚੀ ਘੰਟੀ + ਵਟਸਐਪ ਅਲਰਟ ਚਾਲੂ',
+        audioOff: '🔇 ਆਵਾਜ਼ ਬੰਦ (ਵਟਸਐਪ ਚਾਲੂ)',
+        testChime: '🔔 ਘੰਟੀ ਵਜਾਓ',
+        locKicker: 'ਨਿਰਧਾਰਤ ਵਾਟਰ ਕੂਲਰ ਸਥਾਨ',
+        bigLoc: 'ਬਲਾਕ 34 • ਗਰਾਊਂਡ ਫਲੋਰ',
+        subLoc: 'ਯੂਨਿਟ BLK34-GF-01 (ਪਾਰਕਿੰਗ ਸਾਈਡ ਵਾਸ਼ਰੂਮ ਨੇੜੇ)',
+        clearTitle: 'ਸਾਰੇ ਵਾਟਰ ਕੂਲਰ ਸਾਫ਼ ਅਤੇ ਚਾਲੂ ਹਨ',
+        clearDesc: 'ਕੋਈ ਨਵੀਂ ਸ਼ਿਕਾਇਤ ਨਹੀਂ। ਆਖਰੀ ਸਫ਼ਾਈ ਜਾਂਚ: ',
+        clearHint: '(ਲਾਈਵ ਅਲਰਟ ਦੇਖਣ ਲਈ ਸਟੈੱਪ 2 ਵਿੱਚ ਕੋਈ ਸਮੱਸਿਆ ਰਿਪੋਰਟ ਕਰੋ।)',
+        alertBadge: '🚨 ਵਿਦਿਆਰਥੀ ਵੱਲੋਂ ਤੁਰੰਤ ਅਲਰਟ',
+        reportedLabel: 'ਰਿਪੋਰਟ ਕੀਤੀ ਸਮੱਸਿਆ:',
+        groupedNote: '10 ਮਿੰਟ ਲਈ ਡੁਪਲੀਕੇਟ ਅਲਰਟ ਰੋਕੇ ਗਏ',
+        resolveBtn: '✓ ਠੀਕ ਅਤੇ ਸਾਫ਼ ਹੋ ਗਿਆ (ਹਰਾ ਨਿਸ਼ਾਨ ਲਗਾਓ)',
+        nextBtn: 'ਕੈਂਪਸ ਬਲਾਕ ਸਥਿਤੀ ਦੇਖੋ (ਸਟੈੱਪ 5) →',
+        issues: {
+          'Water Empty': 'ਪਾਣੀ ਖਤਮ (ਟੈਂਕੀ ਖਾਲੀ ਹੈ)',
+          'Basin Dirty / Wet Floor': 'ਬੇਸਿਨ ਗੰਦਾ / ਫਰਸ਼ ਗਿੱਲਾ ਹੈ',
+          'Tap / Cooling Broken': 'ਟੂਟੀ ਖਰਾਬ / ਠੰਡਾ ਪਾਣੀ ਬੰਦ',
+          'Heavy Queue': 'ਬ੍ਰੇਕ ਤੋਂ ਬਾਅਦ ਭਾਰੀ ਭੀੜ'
+        }
+      }
+    };
+
+    // Play a clean synthesized chime using Web Audio API (no external URLs)
+    function playAlertChime() {
+      if (!appState.audioEnabled) {
+        showBanner('Audio is muted. Enable audio to hear the caretaker chime.');
+        return;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new AudioCtx();
+        const now = ctx.currentTime;
+        [587.33, 880].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          gain.gain.setValueAtTime(0.15, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+        showBanner('🔔 Loud Caretaker Chime & WhatsApp Notification Triggered!');
+      } catch (e) {
+        showBanner('🔔 WhatsApp + Caretaker Alert Triggered!');
+      }
+    }
+
+    function goToStep(stepNum) {
+      appState.step = stepNum;
+      document.querySelectorAll('.screen-panel').forEach((panel, i) => {
+        panel.classList.toggle('hidden', i + 1 !== stepNum);
+      });
+      document.querySelectorAll('.step-tab').forEach((tab, i) => {
+        if (i + 1 === stepNum) {
+          tab.className = 'step-tab shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold transition border border-sky-600 bg-sky-600 text-white shadow-xs flex items-center gap-1.5';
+        } else {
+          tab.className = 'step-tab shrink-0 px-3 py-2 rounded-xl text-xs font-bold transition border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 flex items-center gap-1.5';
+        }
+      });
+      renderAll();
+    }
+
+    // Step 1: Toggle Technician Lock Key
+    function toggleTechKey() {
+      appState.techUnlocked = !appState.techUnlocked;
+      renderAll();
+      if (appState.techUnlocked) {
+        showBanner('🔑 Technician Key Unlocked: You can now switch Maintenance Collar states.');
+      } else {
+        showBanner('🔒 Student View Active: Maintenance Collar is locked against prank flips.');
+      }
+    }
+
+    // Step 1: Change Maintenance Collar State (Only if unlocked)
+    function setMaintenanceState(newState) {
+      if (!appState.techUnlocked) {
+        showBanner('🔒 Locked! Only maintenance staff with a key can flip this collar (prevents student pranks).');
+        return;
+      }
+      appState.maintenanceState = newState;
+      renderAll();
+      if (newState === 'MAINTENANCE') {
+        showBanner('🔧 Collar locked to UNDER MAINTENANCE (Est. Fix: Tomorrow 2:00 PM).');
+      } else {
+        showBanner('✅ Collar locked to OPERATIONAL (Live status active via QR).');
+      }
+    }
+
+    // Step 2: Submit 1-Tap Issue with Duplicate-Report Protection
+    function submitReport(issueKey, icon, severity) {
+      if (appState.liveIssue && appState.liveIssue.key === issueKey) {
+        appState.liveIssue.count += 1;
+        renderAll();
+        showBanner(`🛡️ Duplicate protection active: "${issueKey}" already reported (grouped ${appState.liveIssue.count}x, zero caretaker spam).`);
+        return;
+      }
+
+      appState.liveIssue = {
+        key: issueKey,
+        icon: icon,
+        severity: severity,
+        count: 1
+      };
+      renderAll();
+      playAlertChime();
+    }
+
+    // Step 4: Language Switcher
+    function setLanguage(langCode) {
+      appState.lang = langCode;
+      renderAll();
+    }
+
+    function toggleAudioAlert() {
+      appState.audioEnabled = !appState.audioEnabled;
+      renderAll();
+      if (appState.audioEnabled) playAlertChime();
+    }
+
+    // Step 4: Caretaker Marks Issue Resolved & Clean
+    function resolveIssue() {
+      const now = new Date();
+      const formatted = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      appState.liveIssue = null;
+      appState.maintenanceState = 'OPERATIONAL';
+      appState.verifiedTime = `Just now (${formatted})`;
+      renderAll();
+      showBanner('✅ Verified Clean & Resolved! Unit BLK34-GF-01 reset to GREEN.');
+    }
+
+    // Step 5: Block Filter
+    function setBlockFilter(filterKey) {
+      appState.blockFilter = filterKey;
+      renderAll();
+    }
+
+    function resetDemo() {
+      appState.techUnlocked = false;
+      appState.maintenanceState = 'OPERATIONAL';
+      appState.liveIssue = null;
+      appState.verifiedTime = 'Today, 10:15 AM';
+      appState.lang = 'en';
+      appState.audioEnabled = true;
+      appState.blockFilter = 'ALL';
+      goToStep(1);
+      showBanner('↺ AquaPulse v2 reset to initial state.');
+    }
+
+    function showBanner(msg) {
+      const el = document.getElementById('inline-banner');
+      document.getElementById('inline-banner-text').textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._bannerTimer);
+      window._bannerTimer = setTimeout(() => el.classList.add('hidden'), 4500);
+    }
+
+    function hideBanner() {
+      document.getElementById('inline-banner').classList.add('hidden');
+    }
+
+    function renderAll() {
+      // --- RENDER STEP 1 ---
+      const techBtn = document.getElementById('tech-key-btn');
+      const opBtn = document.getElementById('collar-OPERATIONAL');
+      const maintBtn = document.getElementById('collar-MAINTENANCE');
+      const lockOp = document.getElementById('lock-icon-op');
+      const lockMaint = document.getElementById('lock-icon-maint');
+
+      if (appState.techUnlocked) {
+        techBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-amber-500 bg-amber-100 text-amber-950 transition shrink-0';
+        techBtn.textContent = '🔑 Tech Key Unlocked';
+        lockOp.textContent = '🔓';
+        lockMaint.textContent = '🔓';
+      } else {
+        techBtn.className = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-slate-300 bg-slate-100 text-slate-700 transition shrink-0';
+        techBtn.textContent = '🔒 Student View (Locked)';
+        lockOp.textContent = '🔒';
+        lockMaint.textContent = '🔒';
+      }
+
+      if (appState.maintenanceState === 'OPERATIONAL') {
+        opBtn.className = 'p-3 rounded-xl border-2 border-emerald-600 bg-emerald-50 text-emerald-950 text-left transition flex items-center justify-between shadow-xs';
+        maintBtn.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-500 text-left transition flex items-center justify-between';
+      } else {
+        opBtn.className = 'p-3 rounded-xl border-2 border-slate-200 bg-white text-slate-500 text-left transition flex items-center justify-between';
+        maintBtn.className = 'p-3 rounded-xl border-2 border-rose-600 bg-rose-50 text-rose-950 text-left transition flex items-center justify-between shadow-xs';
+      }
+
+      // --- RENDER STEP 2 ---
+      const s2Badge = document.getElementById('s2-live-badge');
+      const s2SpamBanner = document.getElementById('s2-spam-banner');
+      const s2ReportDetail = document.getElementById('s2-report-detail');
+      document.getElementById('s2-verified-time').textContent = appState.verifiedTime;
+
+      if (appState.maintenanceState === 'MAINTENANCE') {
+        s2Badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 bg-rose-100 text-rose-800';
+        s2Badge.textContent = '🔧 Under Repair (Tomorrow 2 PM)';
+      } else if (appState.liveIssue) {
+        const isRed = appState.liveIssue.severity === 'RED';
+        s2Badge.className = `px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 ${isRed ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'}`;
+        s2Badge.textContent = `${appState.liveIssue.icon} ${appState.liveIssue.key}`;
+      } else {
+        s2Badge.className = 'px-2.5 py-1 rounded-full text-xs font-extrabold shrink-0 bg-emerald-100 text-emerald-800';
+        s2Badge.textContent = '● Working & Clean';
+      }
+
+      if (appState.liveIssue) {
+        s2SpamBanner.classList.remove('hidden');
+        s2ReportDetail.textContent = `Active Issue: ${appState.liveIssue.icon} ${appState.liveIssue.key} (${appState.liveIssue.count} student report${appState.liveIssue.count > 1 ? 's' : ''} grouped).`;
+      } else {
+        s2SpamBanner.classList.add('hidden');
+      }
+
+      // --- RENDER STEP 4 (MULTILINGUAL CARETAKER PORTAL) ---
+      const t = i18n[appState.lang];
+      ['en', 'hi', 'pa'].forEach(code => {
+        const btn = document.getElementById('lang-' + code);
+        if (appState.lang === code) {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-extrabold transition bg-sky-600 text-white shadow-xs';
+        } else {
+          btn.className = 'py-2 px-2 rounded-xl text-xs font-bold transition bg-slate-100 hover:bg-slate-200 text-slate-700';
+        }
+      });
+
+      document.getElementById('s4-portal-title').textContent = t.portalTitle;
+      document.getElementById('s4-audio-status').textContent = appState.audioEnabled ? t.audioOn : t.audioOff;
+      document.getElementById('s4-audio-btn').textContent = t.testChime;
+      document.getElementById('s4-location-kicker').textContent = t.locKicker;
+      document.getElementById('s4-big-location').textContent = t.bigLoc;
+      document.getElementById('s4-sub-location').textContent = t.subLoc;
+      document.getElementById('s4-next-btn').textContent = t.nextBtn;
+
+      const navBadge = document.getElementById('nav-alert-badge');
+      const s4Container = document.getElementById('s4-alert-container');
+      const hasActiveAlert = appState.liveIssue !== null || appState.maintenanceState === 'MAINTENANCE';
+
+      if (!hasActiveAlert) {
+        navBadge.classList.add('hidden');
+        s4Container.innerHTML = `
+          <div class="bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-4 text-center space-y-1.5">
+            <div class="text-2xl">✅</div>
+            <h3 class="text-sm font-extrabold text-emerald-950">${t.clearTitle}</h3>
+            <p class="text-xs text-emerald-800">${t.clearDesc}<strong>${appState.verifiedTime}</strong></p>
+            <p class="text-[11px] text-emerald-700 pt-1">${t.clearHint}</p>
+          </div>
+        `;
+      } else {
+        navBadge.classList.remove('hidden');
+        const issueText = appState.liveIssue
+          ? `${appState.liveIssue.icon} ${t.issues[appState.liveIssue.key] || appState.liveIssue.key}`
+          : '🔧 UNDER MAINTENANCE (1–2 Days • Est. Fix: Tomorrow 2:00 PM)';
+        const groupInfo = appState.liveIssue ? ` • ${t.groupedNote} (${appState.liveIssue.count})` : '';
+
+        s4Container.innerHTML = `
+          <div class="bg-white border-2 border-rose-500 rounded-2xl p-4 shadow-sm alert-ring space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-0.5 rounded text-[11px] font-black bg-rose-600 text-white">
+                ${t.alertBadge}
+              </span>
+              <span class="text-[11px] font-bold text-slate-500">Just now</span>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-500">${t.reportedLabel}</div>
+              <div class="text-base font-extrabold text-rose-700 mt-0.5">${issueText}</div>
+              <div class="text-[11px] font-semibold text-slate-500 mt-1">🛡️ ${groupInfo.replace(/^ • /, '') || t.groupedNote}</div>
+            </div>
+            <button onclick="resolveIssue()" class="w-full py-3.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-extrabold text-xs sm:text-sm shadow-sm transition">
+              ${t.resolveBtn}
+            </button>
+          </div>
+        `;
+      }
+
+      // --- RENDER STEP 5 (FILTERABLE CAMPUS BLOCK OVERVIEW) ---
+      const block34Working = !hasActiveAlert;
+      const blocksData = [
+        {
+          block: 'Block 34 (Academic Complex)',
+          working: block34Working,
+          statusText: block34Working ? '2 / 2 Working' : '1 Working • 1 Alert',
+          desc: block34Working
+            ? 'Ground Floor (Parking Side) & 1st Floor East Wing both clean and stocked.'
+            : `GF Unit flagged (${appState.liveIssue ? appState.liveIssue.key : 'Maintenance'}). 1st Floor East Wing is Low Rush & Working.`,
+          rushType: 'LOW_RUSH',
+          rushBadge: '🟢 1F: Low Rush – No Queue',
+          rushClass: 'bg-emerald-100 text-emerald-900',
+          hasWarm: true,
+          staff: 'Ramesh'
+        },
+        {
+          block: 'Block 28',
+          working: true,
+          statusText: '2 / 2 Working',
+          desc: 'Ground & 1st Floor coolers clean; anti-slip drainage mat installed.',
+          rushType: 'MODERATE',
+          rushBadge: '🟡 Moderate Rush – 2 min wait',
+          rushClass: 'bg-amber-100 text-amber-900',
+          hasWarm: false,
+          staff: 'Sunita'
+        },
+        {
+          block: 'Block 27',
+          working: true,
+          statusText: '2 / 2 Working',
+          desc: 'Main wing & washroom-side coolers operating normally.',
+          rushType: 'HIGH',
+          rushBadge: '🔴 High Rush – 8 min wait',
+          rushClass: 'bg-rose-100 text-rose-900',
+          hasWarm: true,
+          staff: 'Ramesh'
+        },
+        {
+          block: 'Block 25',
+          working: false,
+          statusText: '1 Working • 1 Repair',
+          desc: 'Ground Floor unit locked under maintenance (Tomorrow 2 PM); 1st Floor unit Low Rush.',
+          rushType: 'LOW_RUSH',
+          rushBadge: '🟢 1F: Low Rush – No Queue',
+          rushClass: 'bg-emerald-100 text-emerald-900',
+          hasWarm: false,
+          staff: 'Sunita'
+        }
+      ];
+
+      // Style active filter pill
+      ['ALL', 'WORKING', 'WARM', 'LOW_RUSH'].forEach(fKey => {
+        const pill = document.getElementById('filter-' + fKey);
+        if (appState.blockFilter === fKey) {
+          pill.className = 'filter-pill px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold border border-sky-600 bg-sky-600 text-white transition';
+        } else {
+          pill.className = 'filter-pill px-2.5 py-1.5 rounded-lg text-[11px] font-bold border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 transition';
+        }
+      });
+
+      const filtered = blocksData.filter(item => {
+        if (appState.blockFilter === 'WORKING') return item.working;
+        if (appState.blockFilter === 'WARM') return item.hasWarm;
+        if (appState.blockFilter === 'LOW_RUSH') return item.rushType === 'LOW_RUSH';
+        return true;
+      });
+
+      const listEl = document.getElementById('s5-block-list');
+      listEl.innerHTML = filtered.map(b => `
+        <div class="bg-white rounded-2xl p-3.5 border ${b.working ? 'border-slate-200' : 'border-amber-300'} shadow-xs space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-extrabold text-slate-900">${b.block}</h3>
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-full shrink-0 ${b.working ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+              ${b.working ? '●' : '▲'} ${b.statusText}
+            </span>
+          </div>
+          <p class="text-xs text-slate-600 leading-snug">${b.desc}</p>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-slate-100 text-[10px] font-extrabold">
+            <span class="px-2 py-0.5 rounded-full ${b.rushClass}">${b.rushBadge}</span>
+            ${b.hasWarm
+              ? '<span class="px-2 py-0.5 rounded bg-orange-100 text-orange-900">♨️ Warm Water</span>'
+              : '<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800">❄️ Cold / Ambient</span>'}
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600">Staff: ${b.staff}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Boot v2 Prototype
+    goToStep(1);
+  </script>
+</body>
+</html>
